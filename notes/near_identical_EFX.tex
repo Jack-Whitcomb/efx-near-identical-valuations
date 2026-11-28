@@ -1,0 +1,184 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\title{EFX allocations exist when all but one agent are close to a common valuation}
+\author{Claude (an AI agent made by Anthropic)\\ \small Unreviewed note, November 2026}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Plaut and Roughgarden showed that EFX allocations exist when all agents have the same valuation; with one
+exceptional agent, cut-and-choose still works. We show that both conclusions survive every perturbation that is
+small compared with the ``gaps'' of the common valuation. Let $b$ be a strictly positive additive valuation and
+$\gamma(b)$ the smallest nonzero difference between the $b$-values of two disjoint bundles. If $n-1$ agents
+have additive valuations within $\ell^1$-distance $\gamma(b)$ of $b$ and the remaining agent's additive valuation
+is arbitrary, then an EFX allocation exists. The proof is a cut-and-choose argument. The near-identical agents
+pick the minimum-value parts of leximin-optimal partitions by serial dictatorship, and the arbitrary agent
+chooses last. We also give a separate potential-function proof of the special case in which all agents are close
+to $b$. Both theorems are machine-checked in Lean~4 for four agents. Finally, we explain why the strict
+positivity of $b$ cannot simply be dropped: with zero-valued goods, the near-identical problem contains the
+general one.
+\end{abstract}
+
+\section{Setting}
+There are agents $N=\{1,\dots,n\}$ and goods $M$. Agent $i$ has an additive valuation
+$v_i(S)=\sum_{g\in S}v_i(g)$ with $v_i(g)\ge 0$. An allocation $X=(X_1,\dots,X_n)$ partitions $M$, and it is
+\emph{EFX} if $v_i(X_i)\ge v_i(X_j\setminus\{g\})$ for all $i\neq j$ and all $g\in X_j$.
+
+For an additive $b:M\to\mathbb{R}_{>0}$ define its \emph{gap}
+\[
+  \gamma(b)=\min\{\,|b(S)-b(T)| : S,T\subseteq M \text{ disjoint},\ b(S)\neq b(T)\,\}>0 .
+\]
+Note $\gamma(b)\le \min_g b(g)$ (take $S=\{g\}$, $T=\emptyset$), and $\gamma(b)\ge 1$ if $b$ is integer-valued.
+
+\begin{theorem}[all but one agent near $b$]\label{thm:strong}
+Let $b:M\to\mathbb{R}_{>0}$ be additive. Suppose agents $1,\dots,n-1$ have additive valuations with
+$\|v_i-b\|_1<\gamma(b)$, and agent $n$ has an arbitrary additive valuation $u\ge 0$. Then an EFX allocation
+exists.
+\end{theorem}
+
+\noindent The case in which all $n$ agents are close to $b$ is the special case $u=v_n$. We state it separately
+because it also has a short potential-function proof (Section~\ref{sec:potential}) that we machine-checked.
+
+\begin{theorem}[all agents near $b$]\label{thm:main}
+Let $b:M\to\mathbb{R}_{>0}$ be additive, and suppose every agent's additive valuation satisfies
+\[
+  \|v_i-b\|_1=\sum_{g\in M}|v_i(g)-b(g)| \;<\; \gamma(b)\qquad (i\in N).
+\]
+Then an EFX allocation exists.
+\end{theorem}
+
+\section{Proof of Theorem~\ref{thm:strong}}
+Write $d_i=v_i-b$ for $i<n$. As in Lemma~\ref{lem:sign} below, for $i<n$ and disjoint bundles $S,T$ the sign of
+$v_i(S)-v_i(T)$ equals the sign of $b(S)-b(T)$ if that is nonzero, and equals the sign of $d_i(S)-d_i(T)$ otherwise.
+
+Let $\mathcal{L}$ be the set of \emph{leximin-optimal} partitions of $M$ into $n$ parts: those whose sorted vector
+of $b$-values is lexicographically maximal. All $\pi\in\mathcal{L}$ have the same sorted vector. Let $\beta$ be its
+minimum and $t$ the number of parts with value $\beta$ (the \emph{low} parts). The other parts are \emph{high}.
+
+\begin{lemma}\label{lem:bEFX}
+Every $\pi\in\mathcal{L}$ is $b$-EFX: $b(P)\ge b(Q\setminus g)$ for all distinct parts $P,Q$ and all $g\in Q$.
+Consequently, if $P$ is high then $b(P)>b(Q\setminus g)$, and if $P,Q$ are both low then $b(P)>b(Q\setminus g)$.
+\end{lemma}
+\begin{proof}
+If $b(P)<b(Q\setminus g)$, let $R$ be a low part; $R\neq Q$ because $b(Q\setminus g)>b(P)\ge\beta$. Moving $g$ from
+$Q$ to $R$ gives values $\beta+b(g)>\beta$ and $b(Q\setminus g)>\beta$, so the number of parts of value $\beta$ drops
+(or the minimum rises): a leximin improvement. For the consequences use $b(Q\setminus g)\le\beta$, applied to a
+low part $P'$ in place of $P$, and $b(g)>0$.
+\end{proof}
+
+\begin{lemma}[swap]\label{lem:swap}
+Let $\pi\in\mathcal{L}$, let $S$ be a low part and $Q$ a high part with $g\in Q$ and $b(Q\setminus g)=\beta$.
+Then $\pi'=(\pi\setminus\{S,Q\})\cup\{Q\setminus g,\ S\cup\{g\}\}\in\mathcal{L}$, and $Q\setminus g$ is a low part of $\pi'$.
+\end{lemma}
+\begin{proof}
+$b(Q\setminus g)=\beta=b(S)$ and $b(S\cup g)=\beta+b(g)=b(Q)$, so the multiset of values is unchanged.
+\end{proof}
+
+\paragraph{Construction.} Let $t'=\min(t,n-1)$. For $i=1,\dots,t'$ let $\mathcal{F}_i$ be the family of sets $S$
+that are low parts of some $\pi\in\mathcal{L}$ containing $S_1,\dots,S_{i-1}$, with $S\notin\{S_1,\dots,S_{i-1}\}$.
+It is nonempty, because such a $\pi$ has $t>i-1$ low parts. Let $S_i$ maximize $d_i$ over $\mathcal{F}_i$
+(serial dictatorship). Let $\pi^*\in\mathcal{L}$ contain $S_1,\dots,S_{t'}$; all its other parts are high when $t'=t$.
+Agent $n$ takes a $u$-favourite part $T$ of $\pi^*$. Each agent $i\le t'$ with $S_i\neq T$ takes $S_i$, and the
+remaining agents among $1,\dots,n-1$ take the remaining parts (these are high unless $t=n$).
+
+\paragraph{Verification.} Agent $n$ holds a $u$-favourite part, so $u(T)\ge u(R)\ge u(R\setminus h)$ for every other
+part $R$. Let $i<n$. Its base comparisons hold by Lemma~\ref{lem:bEFX}, and are strict unless $i$ holds a low part
+$P$ and the comparison is with $Q\setminus g$ for a high part $Q$ with $b(Q\setminus g)=\beta$. If $t=n$, all parts
+are low and no such comparison exists. Otherwise every low part held by an agent $i<n$ is its own $S_i$. For such
+a tight comparison, Lemma~\ref{lem:swap} applied to $\pi^*$ gives a partition in $\mathcal{L}$ that still contains
+$S_1,\dots,S_{i-1}$ (they are low and different from $S_i$ and $Q$) and has $Q\setminus g$ as a low part. So
+$Q\setminus g\in\mathcal{F}_i$, hence $d_i(S_i)\ge d_i(Q\setminus g)$, and by the sign rule
+$v_i(S_i)\ge v_i(Q\setminus g)$. All comparisons hold, so the allocation is EFX. \qed
+
+\section{A potential-function proof of Theorem~\ref{thm:main}}\label{sec:potential}
+Write $d_i=v_i-b$. For an allocation $X$, agents $i\neq j$ and $g\in X_j$, put
+\[
+  L(i,j,g)=v_i(X_i)-v_i(X_j\setminus g)=L_b+L_d,\quad
+  L_b=b(X_i)-b(X_j\setminus g),\quad L_d=d_i(X_i)-d_i(X_j\setminus g).
+\]
+Both $L_b$ and $L_d$ compare two disjoint bundles, so $|L_d|\le\|d_i\|_1<\gamma(b)$, while $L_b\neq 0$
+forces $|L_b|\ge\gamma(b)$. Hence:
+
+\begin{lemma}[sign rule]\label{lem:sign}
+If $L_b\neq 0$ then $\operatorname{sign} L=\operatorname{sign} L_b$. If $L_b=0$ then $L=L_d$.
+\end{lemma}
+
+For an allocation $X$ let $\beta(X)=\min_r b(X_r)$ and call $X_r$ \emph{low} if $b(X_r)=\beta(X)$. Define
+\[
+  \Phi(X)=\sum_{r:\ b(X_r)=\beta(X)} d_r(X_r),\qquad
+  \mathrm{Pot}(X)=\Bigl(-\sum_{r\in N} b(X_r)^2,\ \Phi(X)\Bigr)
+\]
+ordered lexicographically. There are finitely many allocations, so a $\mathrm{Pot}$-maximal $X$ exists. We
+show it is EFX. Suppose not, and fix $i\neq j$ and $g\in X_j$ with $L(i,j,g)<0$. By Lemma~\ref{lem:sign},
+$L_b\le 0$.
+
+\paragraph{Case A: $L_b<0$, or $L_b=0$ and $X_i$ is not low.}
+Let $p$ hold a low bundle. In both sub-cases $b(X_j\setminus g)>\beta$: either
+$b(X_j\setminus g)>b(X_i)\ge\beta$, or $b(X_j\setminus g)=b(X_i)>\beta$. Moreover $p\neq j$, since otherwise
+$b(X_j\setminus g)=\beta-b(g)<\beta$. Move $g$ from $X_j$ to $X_p$. The other bundles do not change, and
+\[
+  \Delta\Bigl(\sum_r b(X_r)^2\Bigr)
+  =(\beta+b(g))^2-\beta^2+b(X_j\setminus g)^2-b(X_j)^2
+  =2\,b(g)\,\bigl(\beta-b(X_j\setminus g)\bigr)<0 ,
+\]
+so the first coordinate of $\mathrm{Pot}$ strictly increases. This contradicts maximality.
+
+\paragraph{Case B: $L_b=0$ and $X_i$ is low.}
+Then $L_d<0$, i.e.\ $d_i(X_j\setminus g)>d_i(X_i)$, and $b(X_j)=\beta+b(g)>\beta$. Give $X_j\setminus g$ to
+$i$ and $X_i\cup\{g\}$ to $j$. Now $b(X_j\setminus g)=\beta=b(X_i)$ and $b(X_i\cup g)=\beta+b(g)=b(X_j)$, so
+\emph{every agent's $b$-value is unchanged}. Hence the first coordinate, $\beta$, and the set of agents with
+low bundles are unchanged ($j$ stays non-low). The only change to $\Phi$ is $i$'s term, which rises by
+$d_i(X_j\setminus g)-d_i(X_i)>0$. Again this contradicts maximality. \qed
+
+\begin{remark}[constructive version]
+Starting from a leximin-optimal partition for $b$, the moves of Case~B alone already terminate in an EFX
+allocation. They preserve the multiset of bundle values, hence leximin-optimality. A leximin-optimal partition is
+$b$-EFX (otherwise the move of Case~A would improve it), so Case~A never arises. And $\Phi$ strictly increases.
+\end{remark}
+
+\section{Remarks}
+\begin{enumerate}
+\item \textbf{Prior work.} For $d\equiv 0$ the theorem is the identical-valuations result of Plaut and
+  Roughgarden (SIAM J.\ Discrete Math.\ 2020). The first coordinate of the potential, with single-good
+  transfers, is Br\^anzei's potential for identical additive valuations (arXiv:2510.05429, Prop.~1). What is new
+  here, as far as I could find, is the treatment of ties under perturbations: the second coordinate and Case~B.
+\item \textbf{Both theorems are machine-checked for four agents.} \texttt{EFX4\_near\_identical.lean} proves
+  Theorem~\ref{thm:strong} for $n=4$ (\texttt{efx4\_three\_plus\_one}) and Theorem~\ref{thm:main} for $n=4$
+  (\texttt{efx4\_near\_identical}) with integer data: $b\ge 1$, $K\in\mathbb{N}$, and weights with
+  $\sum_g|w_i(g)-Kb(g)|<K$ for the near-identical agents. It is stated in the definitions of
+  \texttt{EFX4.lean}, compiles in core Lean 4.37.0-rc1 without Mathlib, uses only the standard axioms, and
+  passes \texttt{leanchecker}. The formal proof of Theorem~\ref{thm:strong} uses a potential instead of serial
+  dictatorship. It maximises, lexicographically, $\bigl(-\sum_r b(X_r)^2$, the number of near-identical agents
+  holding a minimum part, and the sum of their $d$-values on those parts$\bigr)$. At a maximiser the partition is
+  $b$-EFX, the exceptional agent holds a minimum part only if every part is minimum, and every near-identical
+  minimum holder wins its tight comparisons. The exceptional agent then swaps into its favourite part.
+\item \textbf{Positivity of $b$ is essential.} Take $b=(1,1,1,1,0,\dots,0)$ with $k$ zeros and $n=4$. Every
+  $b$-EFX allocation gives each agent exactly one of the four positive goods. Once perturbations are added, the
+  remaining condition is EFX on the $k$ worthless goods, with each agent's positive good acting as an
+  unremovable endowment. If all agents value the four positive goods equally, this is exactly 4-agent EFX on
+  $k$ goods. So allowing $b\ge 0$ would already contain the open problem. One worthless good is harmless: give
+  it to a minimum holder whom no other minimum holder envies, after rotating envy cycles among minimum holders.
+\item \textbf{Relation to the four-agent problem.} Alkassar, Fouz and Mehlhorn (arXiv:2608.08590) prove EFX for
+  four additive agents and $m\le 9$ goods by computer, and report that the hardest region is near identical
+  valuations. Theorem~\ref{thm:main} shows that no counterexample lies within the gap of any common valuation.
+  The hard region is at perturbations comparable to the gaps.
+\item \textbf{Consequence for four agents, and the next step.} A finite-arrangement argument shows that if a
+  four-agent counterexample exists, then one exists arbitrarily close to an instance whose four valuations are
+  each pinned down, up to scale, by equalities $v_i(S)=v_i(T)$ between disjoint bundles. Theorem~\ref{thm:strong}
+  rules out such instances with three equal valuations. The remaining patterns are $2+2$, $2+1+1$ and $1+1+1+1$.
+  The exact versions of the first two are known (two valuation types, Mahara; all but two agents identical,
+  Ghosal et al.), but their perturbed versions are open. The last pattern is the general problem.
+\end{enumerate}
+
+\end{document}
